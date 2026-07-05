@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATLAS FORGE — Ton coach, ta salle, ton programme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0F120F;
+    --bg-panel:#171B17;
+    --bg-panel-2:#1D231E;
+    --green:#22946A;
+    --green-deep:#12452F;
+    --green-bright:#3FCB93;
+    --red:#E8543C;
+    --red-deep:#7A2A1D;
+    --sand:#F3EEE2;
+    --muted:#8FA097;
+    --muted-2:#5B6B60;
+    --radius:18px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--sand);
+    font-family:'Manrope', sans-serif;
+    overflow-x:hidden;
+  }
+  h1,h2,h3, .display{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    line-height:0.95;
+  }
+  .eyebrow{
+    font-family:'Oswald', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:3px;
+    font-size:12px;
+    font-weight:600;
+    color:var(--green-bright);
+  }
+  a{color:inherit;}
+  button{font-family:inherit; cursor:pointer;}
+  .wrap{max-width:1140px; margin:0 auto; padding:0 24px;}
+  img{max-width:100%; display:block;}
+  .icon-svg{width:1em; height:1em; display:inline-block; vertical-align:middle;}
+  svg{display:block;}
+
+  /* ---------- TOP BAR ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:200;
+    background:rgba(15,18,15,0.9);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(255,255,255,0.06);
+  }
+  .topbar-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 24px; max-width:1140px; margin:0 auto;
+  }
+  .logo{
+    font-family:'Anton', sans-serif;
+    font-size:21px;
+    letter-spacing:1px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .logo span{color:var(--green-bright);}
+
+  /* Barbell nav — signature element */
+  .barbell-nav{
+    position:relative;
+    display:flex; align-items:center; gap:26px;
+  }
+  .barbell-nav::before{
+    content:'';
+    position:absolute; left:-14px; right:-14px; top:50%;
+    height:5px; border-radius:3px;
+    background:linear-gradient(90deg, var(--muted-2), var(--sand) 50%, var(--muted-2));
+    transform:translateY(-50%);
+    z-index:0; opacity:0.5;
+  }
+  .plate{
+    position:relative; z-index:1;
+    background:transparent; border:none; color:var(--muted);
+    font-family:'Oswald', sans-serif; font-size:11px; font-weight:600;
+    letter-spacing:1.5px; text-transform:uppercase;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    padding:0;
+  }
+  .plate .disc{
+    width:26px; height:26px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #2b332c, #12140f 70%);
+    border:3px solid var(--muted-2);
+    transition:all .25s ease;
+  }
+  .plate.active .disc, .plate:hover .disc{
+    border-color:var(--green-bright);
+    box-shadow:0 0 0 4px rgba(63,203,147,0.15), 0 0 18px rgba(63,203,147,0.35);
+  }
+  .plate.active, .plate:hover{color:var(--sand);}
+  .nav-cta{
+    background:var(--red); color:#fff !important;
+    padding:10px 18px; border-radius:100px; border:none;
+    font-family:'Oswald', sans-serif; font-weight:600; letter-spacing:1px;
+    font-size:12.5px; text-transform:uppercase; white-space:nowrap;
+  }
+  .menu-toggle{
+    display:none; width:40px; height:40px; border-radius:10px; border:1px solid rgba(255,255,255,0.15);
+    background:var(--bg-panel); align-items:center; justify-content:center; color:var(--sand);
+  }
+  .mobile-menu{
+    display:none; flex-direction:column; gap:2px; padding:10px 24px 16px;
+    background:var(--bg-panel); border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .mobile-menu a{
+    padding:14px 6px; font-family:'Oswald'; text-transform:uppercase; letter-spacing:1px;
+    font-size:14px; color:var(--muted); border-bottom:1px solid rgba(255,255,255,0.06);
+  }
+  .mobile-menu.open{display:flex;}
+
+  @media(max-width:820px){
+    .barbell-nav{display:none;}
+    .menu-toggle{display:flex;}
+    .nav-cta{padding:9px 14px; font-size:11.5px;}
+    .logo{font-size:18px;}
+  }
+
+  /* ---------- SECTIONS GENERIC ---------- */
+  section{padding:80px 0; position:relative;}
+  .section-head{max-width:640px; margin-bottom:44px;}
+  .section-head h2{font-size:clamp(30px,6vw,52px); margin-top:10px;}
+  .section-head p{color:var(--muted); margin-top:14px; font-size:16.5px; line-height:1.6;}
+  @media(max-width:600px){
+    section{padding:56px 0;}
+    .wrap{padding:0 18px;}
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    min-height:88vh;
+    display:flex; align-items:center;
+    padding:120px 0 70px;
+    background-image:
+      linear-gradient(180deg, rgba(10,12,10,0.55) 0%, rgba(10,12,10,0.75) 45%, var(--bg) 96%),
+      linear-gradient(90deg, rgba(8,10,8,0.9) 0%, rgba(8,10,8,0.35) 55%, rgba(8,10,8,0.75) 100%),
+      url('https://images.unsplash.com/photo-1672344048213-76b6e77304bd?fm=jpg&q=80&w=2400&auto=format&fit=crop');
+    background-size:cover;
+    background-position:center 30%;
+  }
+  .hero-inner{max-width:640px;}
+  .hero h1{
+    font-size:clamp(42px, 7vw, 80px);
+    color:var(--sand);
+  }
+  .hero h1 .accent{color:var(--green-bright);}
+  .hero p.lead{
+    color:#D9E2DC; font-size:18px; max-width:480px; margin:22px 0 34px; line-height:1.6;
+  }
+  .btn-row{display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{
+    padding:15px 26px; border-radius:100px; border:none;
+    font-family:'Oswald', sans-serif; font-weight:600; letter-spacing:1px;
+    font-size:13.5px; text-transform:uppercase; display:inline-flex; align-items:center; gap:10px;
+  }
+  .btn svg{width:18px; height:18px;}
+  .btn-primary{background:var(--green-bright); color:#0b1410;}
+  .btn-ghost{background:rgba(255,255,255,0.06); border:1.5px solid rgba(255,255,255,0.3); color:var(--sand); backdrop-filter:blur(4px);}
+  .btn-primary:hover{background:#59e0ac;}
+  .btn-ghost:hover{border-color:var(--sand);}
+
+  .stat-strip{
+    display:flex; gap:34px; margin-top:54px; flex-wrap:wrap;
+    border-top:1px solid rgba(255,255,255,0.15); padding-top:26px;
+  }
+  .stat b{font-family:'Anton'; font-size:28px; color:var(--sand); display:block;}
+  .stat span{color:#B9C4BE; font-size:11.5px; text-transform:uppercase; letter-spacing:1.5px; font-family:'Oswald';}
+  .photo-credit{
+    position:absolute; bottom:14px; right:20px; font-size:10.5px; color:rgba(255,255,255,0.35); font-family:'Oswald';
+  }
+  @media(max-width:600px){
+    .hero{padding:100px 0 50px; min-height:auto; background-position:center 25%;}
+    .stat-strip{gap:22px;}
+  }
+
+  /* ---------- EXERCICES ---------- */
+  .config-card{
+    background:var(--bg-panel);
+    border:1px solid rgba(255,255,255,0.06);
+    border-radius:var(--radius);
+    padding:32px;
+    display:grid; grid-template-columns:repeat(3,1fr) auto; gap:18px; align-items:end;
+  }
+  @media(max-width:820px){ .config-card{grid-template-columns:1fr 1fr; padding:24px;} }
+  @media(max-width:480px){ .config-card{grid-template-columns:1fr;} }
+  .field label{
+    display:block; font-family:'Oswald'; font-size:12px; letter-spacing:1.5px;
+    text-transform:uppercase; color:var(--muted); margin-bottom:8px;
+  }
+  .field select{
+    width:100%; padding:14px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.12);
+    background:var(--bg-panel-2); color:var(--sand); font-family:'Manrope'; font-size:15px;
+    font-weight:600;
+  }
+  .config-card .btn{width:100%; justify-content:center;}
+
+  .reco-banner{
+    margin-top:26px; padding:16px 22px; border-radius:14px;
+    background:linear-gradient(90deg, var(--green-deep), transparent);
+    border-left:3px solid var(--green-bright);
+    font-size:14.5px; color:var(--sand); display:none;
+  }
+  .reco-banner b{color:var(--green-bright);}
+
+  .level-tabs{display:flex; gap:10px; margin:36px 0 28px; flex-wrap:wrap;}
+  .level-tab{
+    padding:11px 20px; border-radius:100px; border:1.5px solid rgba(255,255,255,0.14);
+    background:transparent; color:var(--muted); font-family:'Oswald'; font-weight:600;
+    letter-spacing:0.5px; font-size:13.5px; text-transform:uppercase;
+  }
+  .level-tab.active{background:var(--sand); color:#101410; border-color:var(--sand);}
+
+  .exo-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+  @media(max-width:900px){ .exo-grid{grid-template-columns:1fr 1fr;} }
+  @media(max-width:600px){ .exo-grid{grid-template-columns:1fr;} }
+  .exo-card{
+    background:var(--bg-panel); border:1px solid rgba(255,255,255,0.06);
+    border-radius:16px; padding:22px; transition:transform .2s ease, border-color .2s ease;
+  }
+  .exo-card:hover{transform:translateY(-4px); border-color:var(--green-bright);}
+  .exo-card .icon{
+    width:44px; height:44px; border-radius:12px; margin-bottom:14px;
+    background:var(--bg-panel-2); display:flex; align-items:center; justify-content:center;
+    color:var(--green-bright); font-size:22px;
+  }
+  .exo-card h4{font-family:'Manrope'; font-weight:800; font-size:16.5px; margin-bottom:6px; text-transform:none;}
+  .exo-card .sets{
+    font-family:'Oswald'; font-size:12px; letter-spacing:1px; color:var(--green-bright);
+    text-transform:uppercase; margin-bottom:10px; font-weight:600;
+  }
+  .exo-card p{color:var(--muted); font-size:14px; line-height:1.55;}
+
+  /* ---------- REPAS ---------- */
+  .goal-toggle{display:flex; gap:14px; margin-bottom:40px; flex-wrap:wrap;}
+  .goal-btn{
+    flex:1; min-width:220px; padding:24px; border-radius:16px; text-align:left;
+    background:var(--bg-panel); border:1.5px solid rgba(255,255,255,0.08);
+  }
+  .goal-btn .eyebrow{display:block; margin-bottom:8px;}
+  .goal-btn h3{font-size:22px; display:flex; align-items:center; gap:10px;}
+  .goal-btn h3 svg{width:22px; height:22px; color:var(--green-bright);}
+  .goal-btn.active{border-color:var(--green-bright); background:var(--bg-panel-2);}
+
+  .meal-table{width:100%; border-collapse:collapse; margin-top:10px;}
+  .meal-table th{
+    text-align:left; font-family:'Oswald'; font-size:12px; letter-spacing:1.5px;
+    text-transform:uppercase; color:var(--muted-2); padding:12px 14px; border-bottom:1px solid rgba(255,255,255,0.1);
+  }
+  .meal-table td{padding:16px 14px; border-bottom:1px solid rgba(255,255,255,0.06); font-size:14.5px;}
+  .meal-table tr td:first-child{color:var(--green-bright); font-family:'Oswald'; font-weight:600; letter-spacing:0.5px; white-space:nowrap;}
+  .meal-table tbody tr:hover{background:rgba(255,255,255,0.02);}
+  @media(max-width:600px){
+    .meal-table, .meal-table tbody, .meal-table tr, .meal-table td{display:block; width:100%;}
+    .meal-table thead{display:none;}
+    .meal-table tr{padding:14px 0; border-bottom:1px solid rgba(255,255,255,0.08);}
+    .meal-table td{padding:4px 0; border:none;}
+  }
+  .tip-box{
+    margin-top:24px; padding:20px 24px; border-radius:14px; background:var(--bg-panel);
+    border-left:3px solid var(--red); font-size:14.5px; color:var(--muted); line-height:1.6;
+    display:flex; gap:14px; align-items:flex-start;
+  }
+  .tip-box svg{width:22px; height:22px; color:var(--red); flex-shrink:0; margin-top:2px;}
+
+  /* ---------- PREMIUM ---------- */
+  .premium-wrap{
+    background:linear-gradient(150deg, var(--bg-panel-2), var(--bg-panel));
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:28px; padding:50px; display:grid; grid-template-columns:1fr 1fr; gap:50px;
+  }
+  @media(max-width:900px){ .premium-wrap{grid-template-columns:1fr; padding:32px;} }
+  @media(max-width:480px){ .premium-wrap{padding:22px; border-radius:20px;} }
+  .price-tag{display:flex; align-items:baseline; gap:8px; margin:18px 0 24px;}
+  .price-tag .amount{font-family:'Anton'; font-size:52px; color:var(--green-bright);}
+  .price-tag .per{color:var(--muted); font-family:'Oswald'; font-size:14px;}
+  .feature-list{list-style:none; margin-bottom:30px;}
+  .feature-list li{padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:14.5px; display:flex; gap:12px; align-items:flex-start;}
+  .feature-list li svg{width:18px; height:18px; color:var(--green-bright); flex-shrink:0; margin-top:2px;}
+
+  .ccp-box{
+    background:var(--bg); border:1px dashed rgba(255,255,255,0.2); border-radius:14px;
+    padding:22px; margin-bottom:26px;
+  }
+  .ccp-box .eyebrow{margin-bottom:10px;}
+  .ccp-row{display:flex; justify-content:space-between; gap:10px; padding:8px 0; font-size:14.5px; border-bottom:1px solid rgba(255,255,255,0.05); flex-wrap:wrap;}
+  .ccp-row span:first-child{color:var(--muted);}
+  .ccp-row span:last-child{font-weight:700; letter-spacing:0.5px;}
+  .ccp-note{margin-top:12px; font-size:13px; color:var(--muted); line-height:1.6; display:flex; gap:10px;}
+  .ccp-note svg{width:18px; height:18px; color:var(--red); flex-shrink:0; margin-top:2px;}
+
+  .form-field{margin-bottom:16px;}
+  .form-field label{display:block; font-size:13px; color:var(--muted); margin-bottom:7px; font-family:'Oswald'; letter-spacing:0.5px; text-transform:uppercase;}
+  .form-field input, .form-field select{
+    width:100%; padding:13px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.14);
+    background:var(--bg); color:var(--sand); font-family:'Manrope'; font-size:14.5px;
+  }
+  .form-msg{
+    margin-top:16px; padding:14px 16px; border-radius:10px; background:var(--green-deep);
+    color:var(--sand); font-size:14px; display:none; align-items:flex-start; gap:10px; line-height:1.5;
+  }
+  .form-msg svg{width:18px; height:18px; color:var(--green-bright); flex-shrink:0; margin-top:2px;}
+
+  footer{padding:40px 0; text-align:center; color:var(--muted-2); font-size:13px; border-top:1px solid rgba(255,255,255,0.06);}
+  .disclaimer{max-width:640px; margin:0 auto 18px; font-size:12.5px; line-height:1.6; color:var(--muted-2);}
+
+  ::selection{background:var(--green-bright); color:#0b1410;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="logo">ATLAS<span>FORGE</span></div>
+    <nav class="barbell-nav" id="mainNav">
+      <button class="plate active" data-target="accueil"><span class="disc"></span>Accueil</button>
+      <button class="plate" data-target="exercices"><span class="disc"></span>Exercices</button>
+      <button class="plate" data-target="repas"><span class="disc"></span>Repas</button>
+      <button class="plate" data-target="premium"><span class="disc"></span>Premium</button>
+    </nav>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button class="nav-cta" onclick="document.getElementById('premium').scrollIntoView()">Passer Premium</button>
+      <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#accueil" data-target="accueil">Accueil</a>
+    <a href="#exercices" data-target="exercices">Exercices</a>
+    <a href="#repas" data-target="repas">Repas</a>
+    <a href="#premium" data-target="premium">Premium</a>
+  </div>
+</div>
+
+<!-- ================= ACCUEIL ================= -->
+<section id="accueil" class="hero">
+  <div class="wrap hero-inner">
+    <span class="eyebrow">Ta salle. Ton niveau. Ton objectif.</span>
+    <h1>Construis un corps <span class="accent">qui impose le respect.</span></h1>
+    <p class="lead">Choisis ton âge, ton genre et le temps que tu as devant toi : on te sort un programme d'exercices adapté, du débutant au professionnel — plus des plans de repas pour sécher ou prendre du muscle.</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="document.getElementById('exercices').scrollIntoView()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>
+        Trouver mon programme
+      </button>
+      <button class="btn btn-ghost" onclick="document.getElementById('repas').scrollIntoView()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>
+        Voir les repas
+      </button>
+    </div>
+    <div class="stat-strip">
+      <div class="stat"><b>3</b><span>Niveaux d'exercices</span></div>
+      <div class="stat"><b>2</b><span>Objectifs nutrition</span></div>
+      <div class="stat"><b>100%</b><span>Adapté à toi</span></div>
+    </div>
+  </div>
+  <span class="photo-credit">Photo : Unsplash</span>
+</section>
+
+<!-- ================= EXERCICES ================= -->
+<section id="exercices">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Étape 1</span>
+      <h2>Trouve tes exercices</h2>
+      <p>Renseigne ton profil, on te recommande un niveau — et tu peux explorer les trois à tout moment.</p>
+    </div>
+
+    <div class="config-card">
+      <div class="field">
+        <label>Âge</label>
+        <select id="ageSelect">
+          <option value="jeune">15 – 20 ans</option>
+          <option value="adulte" selected>21 – 35 ans</option>
+          <option value="mur">36 – 50 ans</option>
+          <option value="senior">51 ans et +</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Genre</label>
+        <select id="genreSelect">
+          <option value="homme">Homme</option>
+          <option value="femme">Femme</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Durée d'entraînement</label>
+        <select id="dureeSelect">
+          <option value="20">20 minutes</option>
+          <option value="40" selected>40 minutes</option>
+          <option value="60">60 minutes</option>
+          <option value="90">90 minutes +</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="genererProgramme()">Générer</button>
+    </div>
+
+    <div class="reco-banner" id="recoBanner"></div>
+
+    <div class="level-tabs" id="levelTabs">
+      <button class="level-tab active" data-level="debutant">Débutant</button>
+      <button class="level-tab" data-level="amateur">Amateur</button>
+      <button class="level-tab" data-level="pro">Professionnel</button>
+    </div>
+
+    <div class="exo-grid" id="exoGrid"></div>
+  </div>
+</section>
+
+<!-- ================= REPAS ================= -->
+<section id="repas">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Étape 2</span>
+      <h2>Mange selon ton objectif</h2>
+      <p>Sécher ou prendre de la masse : choisis ton objectif pour voir un exemple de journée alimentaire.</p>
+    </div>
+
+    <div class="goal-toggle" id="goalToggle">
+      <button class="goal-btn active" data-goal="secher">
+        <span class="eyebrow">Objectif</span>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21c4 0 6.5-2.5 6.5-6 0-3-2-4.5-3-7-.5 2-1.5 3-2.5 2 .5-3-1-5-3-6.5.5 3-1 4.5-3 6.5C5 12 5.5 15 6.5 17c1 2 3 4 5.5 4z"/></svg> Sécher</h3>
+      </button>
+      <button class="goal-btn" data-goal="masse">
+        <span class="eyebrow">Objectif</span>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg> Prendre du muscle</h3>
+      </button>
+    </div>
+
+    <table class="meal-table">
+      <thead>
+        <tr><th>Repas</th><th>Contenu</th></tr>
+      </thead>
+      <tbody id="mealBody"></tbody>
+    </table>
+
+    <div class="tip-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 9v5M12 17h.01"/></svg>
+      <span id="mealTip"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PREMIUM ================= -->
+<section id="premium">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Pour aller plus loin</span>
+      <h2>Programme 100% personnalisé</h2>
+      <p>Un coach ajuste tes exercices et ton alimentation chaque semaine selon tes résultats.</p>
+    </div>
+
+    <div class="premium-wrap">
+      <div>
+        <span class="eyebrow">Abonnement Premium</span>
+        <div class="price-tag"><span class="amount">2000 DA</span><span class="per">/ mois</span></div>
+        <ul class="feature-list">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg> Programme d'exercices personnalisé chaque semaine</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg> Plan de repas ajusté à ton objectif et ton poids</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg> Suivi de progression avec un coach</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg> Réponses à tes questions en priorité</li>
+        </ul>
+
+        <div class="ccp-box">
+          <span class="eyebrow">Paiement par CCP</span>
+          <div class="ccp-row"><span>Numéro de compte CCP</span><span>0079 9999 0044 5395 1340</span></div>
+          <div class="ccp-row"><span>Clé</span><span>40</span></div>
+          <div class="ccp-row"><span>Titulaire du compte</span><span>[Ton nom / nom de la salle]</span></div>
+          <p class="ccp-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 9v5M12 17h.01"/></svg>
+            <span>Après le virement, le client doit envoyer la preuve de paiement via WhatsApp pour activer son abonnement. Pense à ajouter ton vrai nom de titulaire ci-dessus.</span>
+          </p>
+        </div>
+      </div>
+
+      <div>
+        <span class="eyebrow">Demande d'abonnement</span>
+        <h3 style="font-size:24px; margin:10px 0 22px;">Réserve ta place</h3>
+        <form id="premiumForm" onsubmit="return envoyerDemande(event)">
+          <div class="form-field">
+            <label>Nom complet</label>
+            <input type="text" required placeholder="Ton nom et prénom">
+          </div>
+          <div class="form-field">
+            <label>Téléphone / WhatsApp</label>
+            <input type="tel" required placeholder="05 55 55 55 55">
+          </div>
+          <div class="form-field">
+            <label>Ton objectif principal</label>
+            <select>
+              <option>Perdre du poids / Sécher</option>
+              <option>Prendre du muscle</option>
+              <option>Se remettre en forme</option>
+              <option>Performance / Professionnel</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" style="width:100%; justify-content:center;" type="submit">Envoyer ma demande</button>
+        </form>
+        <div class="form-msg" id="formMsg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>
+          <span>Demande envoyée ! Effectue le virement CCP ci-contre puis envoie la preuve de paiement par WhatsApp pour activer ton abonnement Premium.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p class="disclaimer">Les exercices et plans de repas proposés sont des repères généraux à but informatif et ne remplacent pas l'avis d'un médecin ou d'un nutritionniste. Consulte un professionnel de santé avant de commencer un nouveau programme, surtout en cas de condition médicale particulière.</p>
+  <p>© 2026 ATLAS FORGE — Fait en Algérie</p>
+</footer>
+
+<script>
+  // ---------- ICONES SVG REUTILISABLES ----------
+  const ICONS = {
+    dumbbell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>',
+    body: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="1.8"/><path d="M12 7v6M8 10l4 3 4-3M9 20l3-7 3 7"/></svg>',
+    target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>',
+    wave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/><path d="M3 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/></svg>',
+    flame: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21c4 0 6.5-2.5 6.5-6 0-3-2-4.5-3-7-.5 2-1.5 3-2.5 2 .5-3-1-5-3-6.5.5 3-1 4.5-3 6.5C5 12 5.5 15 6.5 17c1 2 3 4 5.5 4z"/></svg>',
+    trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v4a4 4 0 0 1-8 0V4z"/><path d="M5 4h3v2a3 3 0 0 1-3-3z"/><path d="M19 4h-3v2a3 3 0 0 0 3-3z"/><path d="M12 12v3M9 19h6M9 19c0-1.5.5-2 3-2s3 .5 3 2"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>',
+    run: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="14.5" cy="4.5" r="1.6"/><path d="M9 20l2.5-5 2-2-1-4-3 1-1.5 3M13.5 11l3 2 3.5-1M6 15l-2 5"/></svg>',
+    row: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h6M4 16l3-3M4 16l3 3"/><path d="M20 8h-6M20 8l-3-3M20 8l-3 3"/><path d="M9 16 15 8"/></svg>',
+    plyo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 20V10l3-4 3 4v10M15 20v-6l2-3 2 3v6"/></svg>'
+  };
+  function icon(name){ return ICONS[name] || ICONS.dumbbell; }
+
+  // ---------- NAV ACTIVE STATE ----------
+  const plates = document.querySelectorAll('.plate');
+  const sections = ['accueil','exercices','repas','premium'].map(id => document.getElementById(id));
+  plates.forEach(p => p.addEventListener('click', () => {
+    document.getElementById(p.dataset.target).scrollIntoView({behavior:'smooth'});
+  }));
+  window.addEventListener('scroll', () => {
+    let current = sections[0].id;
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 140) current = s.id; });
+    plates.forEach(p => p.classList.toggle('active', p.dataset.target === current));
+  });
+
+  // ---------- MENU MOBILE ----------
+  const menuToggle = document.getElementById('menuToggle');
+  const mobileMenu = document.getElementById('mobileMenu');
+  menuToggle.addEventListener('click', () => mobileMenu.classList.toggle('open'));
+  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
+
+  // ---------- DONNÉES EXERCICES ----------
+  const exercices = {
+    debutant: [
+      {icon:'run', nom:'Marche rapide / tapis', sets:'15 – 20 min', desc:"Échauffement cardio doux pour préparer le corps sans le brusquer."},
+      {icon:'body', nom:'Squat sur chaise', sets:'3 x 12', desc:"Assieds-toi et relève-toi sans t'aider des mains, dos droit."},
+      {icon:'body', nom:'Pompes sur les genoux', sets:'3 x 8', desc:"Version accessible de la pompe classique pour renforcer les bras et la poitrine."},
+      {icon:'target', nom:'Gainage planche', sets:'3 x 20 sec', desc:"Corps aligné, abdos serrés, tiens la position sans creuser le dos."},
+      {icon:'body', nom:'Fentes avant', sets:'3 x 10 / jambe', desc:"Travaille les jambes et l'équilibre, mouvement contrôlé."},
+      {icon:'wave', nom:'Étirements complets', sets:'10 min', desc:"Termine toujours la séance par des étirements pour éviter les courbatures."}
+    ],
+    amateur: [
+      {icon:'dumbbell', nom:'Squat avec haltères', sets:'4 x 12', desc:"Ajoute une charge légère à modérée pour intensifier le travail des jambes."},
+      {icon:'dumbbell', nom:'Développé couché', sets:'4 x 10', desc:"Exercice clé pour la poitrine, les épaules et les triceps."},
+      {icon:'row', nom:'Rowing barre ou haltère', sets:'4 x 10', desc:"Renforce le dos et corrige la posture, dos plat pendant tout le mouvement."},
+      {icon:'dumbbell', nom:'Presse à cuisses', sets:'4 x 12', desc:"Complète le travail des jambes avec une charge plus lourde et sécurisée."},
+      {icon:'flame', nom:'Circuit HIIT', sets:'15 – 20 min', desc:"Alterne effort intense et récupération courte pour brûler des calories."},
+      {icon:'row', nom:'Tractions assistées', sets:'4 x 6 – 8', desc:"Renforce le dos et les biceps, utilise un élastique si besoin d'assistance."}
+    ],
+    pro: [
+      {icon:'trophy', nom:'Squat barre lourd', sets:'5 x 5', desc:"Charge proche du maximum, technique irréprochable, échauffement long obligatoire."},
+      {icon:'bolt', nom:'Soulevé de terre', sets:'5 x 5', desc:"Exercice complet et exigeant pour la force globale, exécution stricte."},
+      {icon:'dumbbell', nom:'Développé militaire', sets:'5 x 6', desc:"Épaules et stabilité du tronc, charge progressive sur plusieurs semaines."},
+      {icon:'bolt', nom:'Cluster sets explosifs', sets:'6 x 3', desc:"Séries courtes à forte intensité avec repos bref entre chaque répétition."},
+      {icon:'plyo', nom:'Travail pliométrique', sets:'5 x 8', desc:"Sauts et exercices explosifs pour la puissance athlétique."},
+      {icon:'target', nom:'Superset spécialisation', sets:'4 x 12', desc:"Deux exercices enchaînés sans repos pour cibler un groupe musculaire précis."}
+    ]
+  };
+
+  const exoGrid = document.getElementById('exoGrid');
+  function afficherNiveau(niveau){
+    exoGrid.innerHTML = '';
+    exercices[niveau].forEach(e => {
+      exoGrid.innerHTML += `
+        <div class="exo-card">
+          <span class="icon">${icon(e.icon)}</span>
+          <h4>${e.nom}</h4>
+          <div class="sets">${e.sets}</div>
+          <p>${e.desc}</p>
+        </div>`;
+    });
+    document.querySelectorAll('.level-tab').forEach(t => t.classList.toggle('active', t.dataset.level === niveau));
+  }
+  document.querySelectorAll('.level-tab').forEach(tab => {
+    tab.addEventListener('click', () => afficherNiveau(tab.dataset.level));
+  });
+  afficherNiveau('debutant');
+
+  function genererProgramme(){
+    const duree = parseInt(document.getElementById('dureeSelect').value);
+    let niveau = 'debutant';
+    let texte = '';
+    if(duree <= 25){ niveau='debutant'; texte = "vu le temps dont tu disposes, on te conseille de démarrer avec le niveau <b>Débutant</b> pour bien apprendre les mouvements."; }
+    else if(duree <= 60){ niveau='amateur'; texte = "avec ce temps d'entraînement, le niveau <b>Amateur</b> est idéal pour progresser sérieusement."; }
+    else { niveau='pro'; texte = "tu as le temps pour une séance complète : le niveau <b>Professionnel</b> te permettra d'aller chercher plus d'intensité."; }
+
+    const banner = document.getElementById('recoBanner');
+    banner.style.display = 'block';
+    banner.innerHTML = `Basé sur ton profil, ${texte} Tu peux bien sûr essayer les autres niveaux ci-dessous.`;
+    afficherNiveau(niveau);
+    document.getElementById('levelTabs').scrollIntoView({behavior:'smooth', block:'center'});
+  }
+
+  // ---------- REPAS ----------
+  const repas = {
+    secher: {
+      rows: [
+        ['Petit-déjeuner', "3 blancs d'œufs + 1 œuf entier, flocons d'avoine, une poignée de fruits rouges"],
+        ['Collation', "Un yaourt nature 0% + quelques amandes"],
+        ['Déjeuner', "Blanc de poulet grillé, riz complet, grande portion de légumes vapeur"],
+        ['Collation', "Un fruit + blanc de dinde ou fromage blanc"],
+        ['Dîner', "Poisson blanc ou blanc de poulet, légumes verts, un peu de patate douce"]
+      ],
+      tip: "Objectif sécher : garde un léger déficit calorique, privilégie les protéines maigres et les légumes à volonté, bois beaucoup d'eau. Évite les boissons sucrées et les fritures."
+    },
+    masse: {
+      rows: [
+        ['Petit-déjeuner', "Omelette 3 œufs, pain complet, fromage, un fruit"],
+        ['Collation', "Shaker protéiné + banane + beurre de cacahuète"],
+        ['Déjeuner', "Viande rouge maigre ou poulet, riz ou pâtes, légumes, huile d'olive"],
+        ['Collation', "Fromage blanc + flocons d'avoine + miel"],
+        ['Dîner', "Poisson gras ou viande, féculents (riz, pomme de terre), légumes"]
+      ],
+      tip: "Objectif masse : mange en léger surplus calorique, ne saute aucun repas, augmente progressivement les portions de féculents et de protéines semaine après semaine."
+    }
+  };
+  function afficherRepas(goal){
+    const body = document.getElementById('mealBody');
+    body.innerHTML = repas[goal].rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+    document.getElementById('mealTip').innerText = repas[goal].tip;
+    document.querySelectorAll('.goal-btn').forEach(b => b.classList.toggle('active', b.dataset.goal === goal));
+  }
+  document.querySelectorAll('.goal-btn').forEach(b => b.addEventListener('click', () => afficherRepas(b.dataset.goal)));
+  afficherRepas('secher');
+
+  // ---------- FORMULAIRE PREMIUM ----------
+  function envoyerDemande(e){
+    e.preventDefault();
+    document.getElementById('formMsg').style.display = 'flex';
+    e.target.reset();
+    return false;
+  }
+</script>
+
+</body>
+</html>
